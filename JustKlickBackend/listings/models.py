@@ -26,7 +26,7 @@ class Listing(models.Model):
     state = models.CharField(max_length=100, default="Telangana")
     address = models.TextField(blank=True, null=True)
 
-    image = models.URLField(blank=True, null=True)
+    image = models.TextField(blank=True, null=True)
 
     rating = models.DecimalField(max_digits=3, decimal_places=1, default=4.0)
     reviews = models.PositiveIntegerField(default=0)

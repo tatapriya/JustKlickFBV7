@@ -27,6 +27,7 @@ import Listings from "./admin/pages/Listings";
 import Categories from "./admin/pages/Categories";
 import Users from "./admin/pages/Users";
 import Enquiries from "./admin/pages/Enquiries";
+import ContactMessages from "./admin/pages/ContactMessages";
 
 
 export default function App() {
@@ -78,6 +79,10 @@ export default function App() {
             <Route path="categories" element={<Categories />} />
             <Route path="users" element={<Users />} />
             <Route path="/admin/enquiries" element={<Enquiries />} />
+            <Route
+              path="/admin/contact-messages"
+              element={<ContactMessages />}
+            />
 
           </Route>
 

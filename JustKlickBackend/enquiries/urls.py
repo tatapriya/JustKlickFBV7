@@ -31,11 +31,13 @@
 
 
 
+
 from django.urls import path
 from . import views
 
 urlpatterns = [
 
+    # ENQUIRIES
     path(
         "enquiries/",
         views.enquiry_list_create,
@@ -54,7 +56,6 @@ urlpatterns = [
         name="all-enquiries",
     ),
 
-    # REPLY API
     path(
         "enquiries/<int:pk>/reply/",
         views.reply_enquiry,
@@ -66,4 +67,37 @@ urlpatterns = [
         views.enquiry_detail,
         name="enquiry-detail",
     ),
+
+    # CONTACT MESSAGES
+    path(
+        "contact-messages/",
+        views.contact_messages,
+        name="contact-messages",
+    ),
+
+    # NEW API
+    path(
+        "contact-messages/my/",
+        views.my_contact_messages,
+        name="my-contact-messages",
+    ),
+
+    path(
+        "contact-messages/all/",
+        views.all_contact_messages,
+        name="all-contact-messages",
+    ),
+
+    path(
+        "contact-messages/<int:pk>/reply/",
+        views.reply_contact_message,
+        name="reply-contact-message",
+    ),
+
+    path(
+        "contact-messages/<int:pk>/",
+        views.contact_message_detail,
+        name="contact-message-detail",
+    ),
 ]
+

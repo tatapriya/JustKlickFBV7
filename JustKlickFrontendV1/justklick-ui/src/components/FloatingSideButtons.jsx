@@ -1,8 +1,22 @@
-import { HelpCircle, GitCompare, ClipboardList } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import {
+  HelpCircle,
+  GitCompare,
+  ClipboardList,
+} from "lucide-react";
+
+import {
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 
 export default function FloatingSideButtons() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Hide in admin pages
+  if (location.pathname.startsWith("/admin")) {
+    return null;
+  }
 
   const buttons = [
     {
@@ -57,10 +71,12 @@ export default function FloatingSideButtons() {
             onClick={() => handleNavigate(item.path)}
             className={`${item.height} w-[44px] overflow-hidden rounded-l-xl ${item.bg} shadow-xl transition-all duration-300 hover:w-[54px] active:scale-95`}
             title={item.label}
+            aria-label={item.label}
           >
             <div className="flex h-full w-full items-center justify-center">
               <div className="-rotate-90 flex items-center gap-2 whitespace-nowrap">
                 <Icon size={16} className="text-white" />
+
                 <span className="text-sm font-bold text-white">
                   {item.label}
                 </span>

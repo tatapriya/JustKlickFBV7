@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
+
 import {
   ChevronDown,
   ChevronUp,
@@ -7,46 +9,36 @@ import {
   MessageCircleQuestion,
 } from "lucide-react";
 
-const faqs = [
-  {
-    question: "What is JustKlick?",
-    answer:
-      "JustKlick is a student platform where users can explore colleges, hostels, software training institutes and overseas education services in one place.",
-  },
-  {
-    question: "How can I search for colleges or hostels?",
-    answer:
-      "You can select a category, choose your city or area, and filter the results based on fees, rating, facilities and location.",
-  },
-  {
-    question: "Can I save listings to my wishlist?",
-    answer:
-      "Yes. After logging in, you can save colleges, hostels or institutes to your wishlist and view them later from your profile page.",
-  },
-  {
-    question: "How can I contact an institution?",
-    answer:
-      "Open any listing details page and use the contact, show interest, share or download options to connect with the institution.",
-  },
-  {
-    question: "Are the listings verified?",
-    answer:
-      "The platform is designed to show trusted and updated listing details such as contact information, location, facilities and basic institution details.",
-  },
-  {
-    question: "Can I download listing details?",
-    answer:
-      "Yes. Logged-in users can download listing details from the category inner page using the download option.",
-  },
-];
-
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
   const [question, setQuestion] = useState("");
+  const [faqs, setFaqs] = useState([]);
+
+  useEffect(() => {
+    fetchFaqs();
+  }, []);
+
+  const fetchFaqs = async () => {
+    try {
+      const response = await axios.get(
+        "http://127.0.0.1:8000/api/faqs/"
+      );
+
+      const activeFaqs = response.data.filter(
+        (item) => item.is_active
+      );
+
+      setFaqs(activeFaqs);
+    } catch (error) {
+      console.error("Error fetching FAQs:", error);
+    }
+  };
 
   const handleSend = () => {
     if (!question.trim()) return;
+
     alert("Your question has been submitted.");
+
     setQuestion("");
   };
 
@@ -97,7 +89,6 @@ export default function FAQSection() {
         `}
       </style>
 
-
       <div className="relative z-10 mx-auto w-[92%] max-w-[1250px]">
         <div className="text-center">
           <h2 className="text-3xl font-extrabold text-[#061a35] md:text-4xl">
@@ -111,14 +102,14 @@ export default function FAQSection() {
         </div>
 
         <div className="mt-12 grid items-center gap-12 lg:grid-cols-[58%_42%]">
-          {/* LEFT FAQ LIST */}
+          {/* FAQ LIST */}
           <div className="space-y-4">
             {faqs.map((faq, index) => {
               const isOpen = openIndex === index;
 
               return (
                 <div
-                  key={`${faq.question}-${index}`}
+                  key={faq.id}
                   style={{ animationDelay: `${index * 0.1}s` }}
                   className="faq-animate overflow-hidden rounded-xl border border-gray-100 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-all duration-500"
                 >
@@ -156,25 +147,9 @@ export default function FAQSection() {
                 </div>
               );
             })}
-
-            <div className="flex justify-center gap-4 pt-4">
-              <button
-                type="button"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-cyan-500 text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#28a745]"
-              >
-                <ChevronDown size={18} className="rotate-90" />
-              </button>
-
-              <button
-                type="button"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-cyan-500 text-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#28a745]"
-              >
-                <ChevronDown size={18} className="-rotate-90" />
-              </button>
-            </div>
           </div>
 
-          {/* RIGHT ASK QUESTION */}
+          {/* ASK QUESTION */}
           <div className="faq-animate rounded-3xl bg-white px-6 py-8 text-center shadow-[0_10px_35px_rgba(15,23,42,0.06)]">
             <div className="faq-illustration relative mx-auto flex h-36 w-36 items-center justify-center rounded-full bg-cyan-50">
               <HelpCircle

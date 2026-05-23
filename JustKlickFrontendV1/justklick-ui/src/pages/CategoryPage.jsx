@@ -66,54 +66,89 @@ const normalizeBackendListing = (item) => {
   const items =
     coursesArray.length > 0
       ? coursesArray.map((course) => ({
-          name: course,
-          duration: "Contact for details",
-          fee: item.fee || "N/A",
-        }))
+        name: course,
+        duration: "Contact for details",
+        fee: item.fee || "N/A",
+      }))
       : facilitiesArray.map((facility) => ({
-          name: facility,
-          duration: "Available",
-          fee: item.fee || "N/A",
-        }));
+        name: facility,
+        duration: "Available",
+        fee: item.fee || "N/A",
+      }));
+
+  // MULTIPLE IMAGES FROM BACKEND
+  const backendImages =
+    item.images && item.images.length > 0
+      ? item.images.map((img) => img.image)
+      : [];
+
+  // FALLBACK IMAGE
+  const allImages =
+    backendImages.length > 0
+      ? backendImages
+      : [
+        item.image ||
+        "https://images.unsplash.com/photo-1562774053-701939374585?w=700",
+      ];
 
   return {
     id: item.id,
     name: item.name || "Listing",
     slug: item.slug || "",
+
     category: item.category_title || item.category_slug || "General",
     categorySlug: item.category_slug || "",
+
     city: item.city || "",
     state: item.state || "Telangana",
+
     location: item.area || "",
     area: item.area || "",
     address: item.address || "",
-    image:
-      item.image ||
-      "https://images.unsplash.com/photo-1562774053-701939374585?w=700",
+
+    // FIRST IMAGE
+    image: allImages[0],
+
+    // ALL IMAGES
+    images: allImages,
+
     rating: Number(item.rating || 0),
     reviews: item.reviews || 0,
+
     fees: extractNumber(item.fee),
     feeLabel: item.fee || "Not specified",
+
     description: item.description || "",
+
     tags: [...coursesArray, ...facilitiesArray],
+
     highlights:
       facilitiesArray.length > 0
         ? facilitiesArray
-        : ["Verified listing", "Student friendly", "Contact support available"],
+        : [
+          "Verified listing",
+          "Student friendly",
+          "Contact support available",
+        ],
+
     itemsTitle:
       item.category_slug === "hostels"
         ? "Rooms"
         : item.category_slug === "overseas"
-        ? "Services"
-        : "Courses",
+          ? "Services"
+          : "Courses",
+
     items,
+
     established: item.established || "N/A",
+
     contact: {
       phone: item.phone || "N/A",
       email: item.email || "N/A",
       website: item.website || "N/A",
       address: item.address || `${item.area || ""}, ${item.city || ""}`,
     },
+
     raw: item,
   };
 };
@@ -132,6 +167,7 @@ export default function CategoryPage() {
   const [activeTab, setActiveTab] = useState("Overview");
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState(false);
+  const [activeImage, setActiveImage] = useState(0);
 
   const categoryTitle = categoryLabels[dataKey] || "Category";
   const isHostel = dataKey === "hostels";
@@ -243,28 +279,28 @@ export default function CategoryPage() {
     checkLoginAndRun(async () => {
       try {
         setWishlistLoading(true);
-  
+
         const wishlistResponse = await api.post("/wishlist/", {
           listing: details.id,
         });
-  
+
         const compareResponse = await api.post("/compare/", {
           listing: details.id,
         });
-  
+
         const wishlistAlreadySaved = wishlistResponse.data?.created === false;
         const compareAlreadySaved = compareResponse.data?.created === false;
-  
+
         if (wishlistAlreadySaved && compareAlreadySaved) {
           alert("Already saved in wishlist and compare");
         } else {
           alert("Saved to wishlist and compare");
         }
-  
+
         window.dispatchEvent(new CustomEvent("user-storage-updated"));
       } catch (error) {
         console.error("Wishlist/Compare save error:", error);
-  
+
         if (error.response?.data?.message) {
           alert(error.response.data.message);
         } else if (error.response?.data?.listing?.[0]) {
@@ -348,9 +384,8 @@ ${details.name}
 
 Category: ${categoryTitle}
 Type: ${details.category || "N/A"}
-Location: ${details.location || "N/A"}, ${details.city || "N/A"}, ${
-      details.state || "N/A"
-    }
+Location: ${details.location || "N/A"}, ${details.city || "N/A"}, ${details.state || "N/A"
+      }
 Established: ${details.established || "N/A"}
 Rating: ${details.rating || "N/A"}
 Reviews: ${details.reviews || "N/A"}
@@ -476,10 +511,31 @@ Address: ${details.contact?.address || "N/A"}
             <div className="grid gap-6 lg:grid-cols-[430px_1fr] xl:grid-cols-[500px_1fr]">
               <div>
                 <img
-                  src={details.image}
+                  src={details.images?.[activeImage]}
                   alt={details.name}
                   className="h-[280px] w-full rounded-xl object-cover lg:h-[360px]"
                 />
+
+                {details.images?.length > 1 && (
+                  <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                    {details.images.map((img, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setActiveImage(index)}
+                        className={`overflow-hidden rounded-lg border-2 transition ${activeImage === index
+                          ? "border-[#ef233c]"
+                          : "border-transparent"
+                          }`}
+                      >
+                        <img
+                          src={img}
+                          alt={`thumb-${index}`}
+                          className="h-16 w-20 object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col justify-between">
@@ -590,11 +646,10 @@ Address: ${details.contact?.address || "N/A"}
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`whitespace-nowrap border-b-2 py-3 ${
-                    activeTab === tab
-                      ? "border-[#ef233c] text-[#ef233c]"
-                      : "border-transparent hover:text-[#ef233c]"
-                  }`}
+                  className={`whitespace-nowrap border-b-2 py-3 ${activeTab === tab
+                    ? "border-[#ef233c] text-[#ef233c]"
+                    : "border-transparent hover:text-[#ef233c]"
+                    }`}
                 >
                   {tab}
                 </button>
@@ -783,11 +838,16 @@ Address: ${details.contact?.address || "N/A"}
                 <Card>
                   <h2 className="text-lg font-bold text-gray-900">Gallery</h2>
 
-                  <img
-                    src={details.image}
-                    alt={details.name}
-                    className="mt-4 h-[320px] w-full rounded-lg object-cover"
-                  />
+                  <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
+                    {details.images?.map((img, index) => (
+                      <img
+                        key={index}
+                        src={img}
+                        alt={`gallery-${index}`}
+                        className="h-52 w-full rounded-lg object-cover"
+                      />
+                    ))}
+                  </div>
                 </Card>
               </ScrollReveal>
             )}

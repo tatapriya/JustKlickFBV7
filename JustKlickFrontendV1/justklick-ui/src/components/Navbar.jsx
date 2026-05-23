@@ -520,6 +520,7 @@
 
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
+
 import {
   MapPin,
   ChevronDown,
@@ -541,26 +542,42 @@ import {
 import api from "../api/api";
 
 function Navbar() {
+
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const [searchText, setSearchText] = useState("");
-  const [location, setLocation] = useState("");
-  const [manualLocation, setManualLocation] = useState("");
-  const [locationOpen, setLocationOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
 
-  const [downloadActive, setDownloadActive] = useState(false);
-  const [downloadDone, setDownloadDone] = useState(false);
+  const [searchText, setSearchText] =
+    useState("");
+
+  const [location, setLocation] =
+    useState("");
+
+  const [manualLocation, setManualLocation] =
+    useState("");
+
+  const [locationOpen, setLocationOpen] =
+    useState(false);
+
+  const [downloadActive, setDownloadActive] =
+    useState(false);
+
+  const [downloadDone, setDownloadDone] =
+    useState(false);
 
   const [notificationsOpen, setNotificationsOpen] =
     useState(false);
 
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] =
+    useState([]);
 
   const downloadTimerRef = useRef(null);
+
   const resetTimerRef = useRef(null);
+
   const locationBoxRef = useRef(null);
 
   const isLoggedIn =
@@ -570,11 +587,15 @@ function Navbar() {
     localStorage.getItem("authUser")
   );
 
-  const isAdmin = authUser?.role === "admin";
+  const isAdmin =
+    authUser?.role === "admin";
 
-  const unreadNotifications = notifications.filter(
-    (item) => item.admin_reply && !item.reply_seen
-  ).length;
+  const unreadNotifications =
+    notifications.filter(
+      (item) =>
+        item.admin_reply &&
+        !item.reply_seen
+    ).length;
 
   const popularLocations = [
     "Hyderabad",
@@ -595,26 +616,31 @@ function Navbar() {
       path: "/category/colleges",
       icon: GraduationCap,
     },
+
     {
       name: "Hostels",
       path: "/category/hostels",
       icon: HomeIcon,
     },
+
     {
       name: "Overseas Education",
       path: "/category/overseas",
       icon: Plane,
     },
+
     {
       name: "Software Training",
       path: "/category/software-training",
       icon: BookOpen,
     },
+
     {
       name: "Competitive Exams",
       path: "/category/exams",
       icon: Building2,
     },
+
     {
       name: "Career Guidance",
       path: "/category/more",
@@ -623,21 +649,31 @@ function Navbar() {
   ];
 
   useEffect(() => {
-    return () => {
-      if (downloadTimerRef.current)
-        clearTimeout(downloadTimerRef.current);
 
-      if (resetTimerRef.current)
+    return () => {
+
+      if (downloadTimerRef.current) {
+        clearTimeout(downloadTimerRef.current);
+      }
+
+      if (resetTimerRef.current) {
         clearTimeout(resetTimerRef.current);
+      }
     };
+
   }, []);
 
   useEffect(() => {
+
     const handleOutsideClick = (event) => {
+
       if (
         locationBoxRef.current &&
-        !locationBoxRef.current.contains(event.target)
+        !locationBoxRef.current.contains(
+          event.target
+        )
       ) {
+
         setLocationOpen(false);
       }
     };
@@ -648,36 +684,77 @@ function Navbar() {
     );
 
     return () => {
+
       document.removeEventListener(
         "mousedown",
         handleOutsideClick
       );
     };
-  }, []);
 
-  useEffect(() => {
-    if (isLoggedIn && !isAdmin) {
-      fetchNotifications();
-    }
   }, []);
+  useEffect(() => {
+
+    if (isLoggedIn && !isAdmin) {
+
+      fetchNotifications();
+
+      const interval = setInterval(() => {
+
+        fetchNotifications();
+
+      }, 5000);
+
+      return () => clearInterval(interval);
+    }
+
+  }, [isLoggedIn, isAdmin]);
 
   const fetchNotifications = async () => {
+
     try {
-      const res = await api.get("/enquiries/my/");
-      setNotifications(res.data);
+
+      const [
+        enquiryRes,
+        contactRes,
+      ] = await Promise.all([
+        api.get("/enquiries/my/"),
+        api.get("/contact-messages/my/"),
+      ]);
+
+      const enquiryNotifications =
+        enquiryRes.data.map((item) => ({
+          ...item,
+          type: "enquiry",
+        }));
+
+      const contactNotifications =
+        contactRes.data.map((item) => ({
+          ...item,
+          type: "contact",
+        }));
+
+      setNotifications([
+        ...enquiryNotifications,
+        ...contactNotifications,
+      ]);
+
     } catch (error) {
+
       console.log(error);
     }
   };
 
   const getSearchCategoryPath = (text) => {
-    const value = text.toLowerCase().trim();
+
+    const value =
+      text.toLowerCase().trim();
 
     if (
       value.includes("hostel") ||
       value.includes("room") ||
       value.includes("pg")
     ) {
+
       return "/category/hostels";
     }
 
@@ -692,6 +769,7 @@ function Navbar() {
       value.includes("frontend") ||
       value.includes("backend")
     ) {
+
       return "/category/software-training";
     }
 
@@ -702,6 +780,7 @@ function Navbar() {
       value.includes("visa") ||
       value.includes("study abroad")
     ) {
+
       return "/category/overseas";
     }
 
@@ -710,6 +789,7 @@ function Navbar() {
       value.includes("competitive") ||
       value.includes("coaching")
     ) {
+
       return "/category/exams";
     }
 
@@ -719,6 +799,7 @@ function Navbar() {
       value.includes("counselling") ||
       value.includes("counseling")
     ) {
+
       return "/category/more";
     }
 
@@ -729,24 +810,33 @@ function Navbar() {
     selectedLocation = location,
     typedSearch = searchText
   ) => {
-    const params = new URLSearchParams();
+
+    const params =
+      new URLSearchParams();
 
     if (typedSearch.trim()) {
-      params.set("search", typedSearch.trim());
+
+      params.set(
+        "search",
+        typedSearch.trim()
+      );
     }
 
     if (selectedLocation.trim()) {
+
       params.set(
         "location",
         selectedLocation.trim()
       );
     }
 
-    const queryString = params.toString();
+    const queryString =
+      params.toString();
 
-    const path = getSearchCategoryPath(
-      typedSearch
-    );
+    const path =
+      getSearchCategoryPath(
+        typedSearch
+      );
 
     return queryString
       ? `${path}?${queryString}`
@@ -754,10 +844,12 @@ function Navbar() {
   };
 
   const handleSearchSubmit = (e) => {
+
     e.preventDefault();
 
     const finalLocation =
-      location.trim() || manualLocation.trim();
+      location.trim() ||
+      manualLocation.trim();
 
     navigate(
       buildSearchUrl(
@@ -767,14 +859,20 @@ function Navbar() {
     );
 
     setLocationOpen(false);
+
     setMobileOpen(false);
   };
 
   const handleLocationSelect = (
     selectedLocation
   ) => {
+
     setLocation(selectedLocation);
-    setManualLocation(selectedLocation);
+
+    setManualLocation(
+      selectedLocation
+    );
+
     setLocationOpen(false);
 
     navigate(
@@ -787,54 +885,71 @@ function Navbar() {
     setMobileOpen(false);
   };
 
-  const handleManualLocationSubmit = () => {
-    const typedLocation =
-      manualLocation.trim();
+  const handleManualLocationSubmit =
+    () => {
 
-    if (!typedLocation) return;
+      const typedLocation =
+        manualLocation.trim();
 
-    setLocation(typedLocation);
-    setLocationOpen(false);
+      if (!typedLocation) return;
 
-    navigate(
-      buildSearchUrl(
-        typedLocation,
-        searchText
-      )
-    );
+      setLocation(typedLocation);
 
-    setMobileOpen(false);
-  };
+      setLocationOpen(false);
 
-  const handleUseCurrentLocation = () => {
-    const currentLocation = "Near Me";
+      navigate(
+        buildSearchUrl(
+          typedLocation,
+          searchText
+        )
+      );
 
-    setLocation(currentLocation);
-    setManualLocation(currentLocation);
-    setLocationOpen(false);
+      setMobileOpen(false);
+    };
 
-    navigate(
-      buildSearchUrl(
-        currentLocation,
-        searchText
-      )
-    );
+  const handleUseCurrentLocation =
+    () => {
 
-    setMobileOpen(false);
-  };
+      const currentLocation =
+        "Near Me";
+
+      setLocation(currentLocation);
+
+      setManualLocation(
+        currentLocation
+      );
+
+      setLocationOpen(false);
+
+      navigate(
+        buildSearchUrl(
+          currentLocation,
+          searchText
+        )
+      );
+
+      setMobileOpen(false);
+    };
 
   const clearSearch = () => {
+
     setSearchText("");
+
     setLocation("");
+
     setManualLocation("");
 
     navigate("/category/colleges");
   };
 
   const handleProfileClick = () => {
+
     if (isLoggedIn) {
+
       navigate("/profile");
+
     } else {
+
       navigate("/login", {
         state: {
           from: "/profile",
@@ -844,45 +959,57 @@ function Navbar() {
   };
 
   const handleEnquiryClick = () => {
+
     navigate("/enquiry");
   };
 
   const handleAboutClick = () => {
+
     navigate("/about");
   };
 
   const handleDownloadApp = () => {
+
     navigate("/download-app");
   };
 
   const renderSearchBar = (
     mobile = false
   ) => (
+
     <form
       onSubmit={handleSearchSubmit}
       className={`relative ${mobile
-        ? "mb-4 w-full"
-        : "hidden flex-1 lg:block"
+          ? "mb-4 w-full"
+          : "hidden flex-1 lg:block"
         }`}
     >
+
       <div
         className={`flex items-center overflow-visible rounded-full border border-gray-200 bg-[#f9fafb] shadow-sm transition focus-within:border-[#ef233c] focus-within:bg-white focus-within:ring-2 focus-within:ring-red-100 ${mobile
-          ? "h-[44px]"
-          : "h-[42px] min-w-[360px] max-w-[520px]"
+            ? "h-[44px]"
+            : "h-[42px] min-w-[360px] max-w-[520px]"
           }`}
       >
+
         <div
           ref={locationBoxRef}
           className="relative"
         >
+
           <button
             type="button"
             onClick={() => {
+
               setManualLocation(location);
-              setLocationOpen(!locationOpen);
+
+              setLocationOpen(
+                !locationOpen
+              );
             }}
             className="flex h-[42px] items-center gap-1 border-r border-gray-200 px-3 text-sm font-semibold text-[#0b2a5b] hover:text-[#ef233c]"
           >
+
             <MapPin size={17} />
 
             <span className="hidden max-w-[90px] truncate sm:inline">
@@ -890,10 +1017,12 @@ function Navbar() {
             </span>
 
             <ChevronDown size={14} />
+
           </button>
         </div>
 
         <div className="flex flex-1 items-center px-3">
+
           <Search
             size={17}
             className="shrink-0 text-gray-400"
@@ -902,7 +1031,9 @@ function Navbar() {
           <input
             value={searchText}
             onChange={(e) =>
-              setSearchText(e.target.value)
+              setSearchText(
+                e.target.value
+              )
             }
             placeholder="Search colleges, hostels, training..."
             className="w-full bg-transparent px-2 text-sm font-medium text-gray-700 outline-none placeholder:text-gray-400"
@@ -931,12 +1062,16 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm">
+
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-6">
+
         <Link
           to="/"
           className="shrink-0 leading-none"
         >
+
           <div className="text-[26px] font-extrabold tracking-tight">
+
             <span className="text-[#ef233c]">
               Just
             </span>
@@ -954,6 +1089,7 @@ function Navbar() {
         {renderSearchBar(false)}
 
         <div className="hidden items-center gap-5 lg:flex">
+
           <button
             onClick={() =>
               navigate("/category/colleges")
@@ -964,29 +1100,41 @@ function Navbar() {
           </button>
 
           <div className="relative">
+
             <button
-              onClick={() => setOpen(!open)}
+              onClick={() =>
+                setOpen(!open)
+              }
               className="flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-[#ef233c]"
             >
               Categories
+
               <ChevronDown size={15} />
             </button>
 
             {open && (
+
               <div className="absolute left-0 top-10 z-[70] w-60 overflow-hidden rounded-xl border border-gray-200 bg-white py-2 shadow-lg">
+
                 {categories.map((item) => {
+
                   const Icon = item.icon;
 
                   return (
+
                     <button
                       key={item.name}
                       onClick={() => {
+
                         navigate(item.path);
+
                         setOpen(false);
                       }}
                       className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-[#ef233c]"
                     >
+
                       <Icon size={16} />
+
                       {item.name}
                     </button>
                   );
@@ -997,9 +1145,13 @@ function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2 lg:flex">
+
           {isAdmin && (
+
             <button
-              onClick={() => navigate("/admin")}
+              onClick={() =>
+                navigate("/admin")
+              }
               className="flex h-[36px] items-center gap-1 rounded-full border border-gray-200 px-4 text-sm font-semibold text-gray-700 hover:border-[#ef233c] hover:text-[#ef233c]"
             >
               Admin Panel
@@ -1010,7 +1162,9 @@ function Navbar() {
             onClick={handleAboutClick}
             className="flex h-[36px] items-center gap-1 rounded-full border border-gray-200 px-4 text-sm font-semibold text-gray-700 hover:border-[#ef233c] hover:text-[#ef233c]"
           >
+
             <Info size={15} />
+
             About Us
           </button>
 
@@ -1018,22 +1172,29 @@ function Navbar() {
             onClick={handleEnquiryClick}
             className="flex h-[36px] items-center gap-1 rounded-full border border-gray-200 px-4 text-sm font-semibold text-gray-700 hover:border-[#ef233c] hover:text-[#ef233c]"
           >
+
             <MessageCircle size={15} />
+
             Enquiry
           </button>
 
           {!isAdmin && (
+
             <button
               onClick={handleDownloadApp}
               className="flex h-[36px] items-center gap-1 rounded-full border border-gray-200 px-4 text-sm font-semibold text-gray-700 hover:border-[#ef233c] hover:text-[#ef233c]"
             >
+
               <Navigation size={15} />
+
               Download App
             </button>
           )}
 
           {!isAdmin && isLoggedIn && (
+
             <div className="relative">
+
               <button
                 onClick={() =>
                   setNotificationsOpen(
@@ -1042,9 +1203,11 @@ function Navbar() {
                 }
                 className="relative flex h-[36px] w-[36px] items-center justify-center rounded-full border border-gray-200 text-gray-700 hover:border-[#ef233c] hover:text-[#ef233c]"
               >
+
                 <Bell size={18} />
 
                 {unreadNotifications > 0 && (
+
                   <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white">
                     {unreadNotifications}
                   </span>
@@ -1052,8 +1215,11 @@ function Navbar() {
               </button>
 
               {notificationsOpen && (
+
                 <div className="absolute right-0 top-12 z-[100] max-h-[420px] w-[360px] overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-xl">
+
                   <div className="flex items-center justify-between border-b border-gray-100 p-4">
+
                     <h3 className="text-sm font-bold text-gray-800">
                       Notifications
                     </h3>
@@ -1073,10 +1239,13 @@ function Navbar() {
                       item.admin_reply &&
                       !item.reply_seen
                   ).length === 0 ? (
+
                     <p className="p-4 text-sm text-gray-500">
                       No notifications available
                     </p>
+
                   ) : (
+
                     notifications
                       .filter(
                         (item) =>
@@ -1084,39 +1253,66 @@ function Navbar() {
                           !item.reply_seen
                       )
                       .map((item) => (
+
                         <div
-                          key={item.id}
+                          key={`${item.type}-${item.id}`}
                           className="border-b border-gray-100 p-4 hover:bg-gray-50"
                         >
+
                           <div className="flex items-start justify-between gap-3">
+
                             <div
                               onClick={() => {
-                                navigate(
-                                  "/enquiry",
-                                  {
-                                    state: {
-                                      enquiryData:
-                                        item,
-                                      openNotification: true,
-                                    },
-                                  }
-                                );
 
-                                setNotificationsOpen(
-                                  false
-                                );
+                                if (
+                                  item.type === "contact"
+                                ) {
+                              
+                                  navigate(
+                                    "/contact",
+                                    {
+                                      state: {
+                                        contactData: item,
+                                        openNotification: true,
+                                      },
+                                    }
+                                  );
+                              
+                                } else {
+                              
+                                  navigate(
+                                    "/enquiry",
+                                    {
+                                      state: {
+                                        enquiryData: item,
+                                        openNotification: true,
+                                      },
+                                    }
+                                  );
+                                }
+                              
+                                setNotificationsOpen(false);
                               }}
                               className="flex-1 cursor-pointer"
                             >
+
                               <p className="text-sm font-semibold text-[#0b2a5b]">
-                                {item.listing_title}
+
+                                {item.type ===
+                                  "contact"
+                                  ? item.subject ||
+                                  "Contact Reply"
+                                  : item.listing_title}
                               </p>
 
                               <p className="mt-1 text-xs text-gray-500">
-                                Status: {item.status}
+
+                                Status:{" "}
+                                {item.status}
                               </p>
 
                               <p className="mt-2 line-clamp-3 text-sm text-gray-700">
+
                                 {item.admin_reply}
                               </p>
 
@@ -1127,24 +1323,49 @@ function Navbar() {
 
                             <button
                               onClick={async () => {
+
                                 try {
-                                  await api.patch(
-                                    `/enquiries/${item.id}/`,
-                                    {
-                                      reply_seen: true,
-                                    }
-                                  );
+
+                                  if (
+                                    item.type ===
+                                    "contact"
+                                  ) {
+
+                                    await api.patch(
+                                      `/contact-messages/${item.id}/`,
+                                      {
+                                        reply_seen: true,
+                                      }
+                                    );
+
+                                  } else {
+
+                                    await api.patch(
+                                      `/enquiries/${item.id}/`,
+                                      {
+                                        reply_seen: true,
+                                      }
+                                    );
+                                  }
 
                                   setNotifications(
                                     (prev) =>
                                       prev.filter(
                                         (n) =>
-                                          n.id !==
-                                          item.id
+                                          !(
+                                            n.id ===
+                                            item.id &&
+                                            n.type ===
+                                            item.type
+                                          )
                                       )
                                   );
+
                                 } catch (error) {
-                                  console.log(error);
+
+                                  console.log(
+                                    error
+                                  );
                                 }
                               }}
                               className="flex h-6 w-6 items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-600 hover:bg-red-100"
@@ -1164,7 +1385,9 @@ function Navbar() {
             onClick={handleProfileClick}
             className="flex h-[36px] items-center gap-1 rounded-full border border-gray-200 px-4 text-sm font-semibold text-gray-700 hover:border-[#ef233c] hover:text-[#ef233c]"
           >
+
             <User size={15} />
+
             Profile
           </button>
         </div>
@@ -1175,6 +1398,7 @@ function Navbar() {
           }
           className="flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-700 lg:hidden"
         >
+
           {mobileOpen ? (
             <X size={20} />
           ) : (

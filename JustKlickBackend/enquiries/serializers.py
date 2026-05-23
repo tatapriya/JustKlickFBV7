@@ -97,11 +97,15 @@
 
 
 
-
 from rest_framework import serializers
-from .models import Enquiry
+
+from .models import (
+    Enquiry,
+    ContactMessage,
+)
 
 
+# ENQUIRY SERIALIZER
 class EnquirySerializer(serializers.ModelSerializer):
 
     user_email = serializers.EmailField(
@@ -186,6 +190,56 @@ class EnquirySerializer(serializers.ModelSerializer):
             "listing_area",
             "listing_image",
             "listing_rating",
+
+            "created_at",
+        ]
+
+
+# CONTACT SERIALIZER
+class ContactMessageSerializer(serializers.ModelSerializer):
+
+    user_email = serializers.EmailField(
+        source="user.email",
+        read_only=True,
+    )
+
+    user_name = serializers.CharField(
+        source="user.first_name",
+        read_only=True,
+    )
+
+    class Meta:
+
+        model = ContactMessage
+
+        fields = [
+
+            "id",
+
+            "user",
+            "user_email",
+            "user_name",
+
+            "name",
+            "email",
+            "phone",
+            "subject",
+            "message",
+
+            "status",
+
+            "admin_reply",
+            "reply_seen",
+            "replied_at",
+
+            "created_at",
+        ]
+
+        read_only_fields = [
+
+            "user",
+            "user_email",
+            "user_name",
 
             "created_at",
         ]

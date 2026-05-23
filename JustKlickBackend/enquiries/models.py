@@ -156,13 +156,11 @@ class Enquiry(models.Model):
         default="New",
     )
 
-    # ADMIN REPLY
     admin_reply = models.TextField(
         blank=True,
         null=True,
     )
 
-    # NOTIFICATION REMOVED STATUS
     reply_seen = models.BooleanField(
         default=False,
     )
@@ -183,3 +181,71 @@ class Enquiry(models.Model):
     def __str__(self):
 
         return f"{self.name} - {self.phone}"
+
+
+# CONTACT TABLE
+class ContactMessage(models.Model):
+
+    STATUS_CHOICES = (
+        ("New", "New"),
+        ("Replied", "Replied"),
+        ("Closed", "Closed"),
+    )
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        related_name="contact_messages",
+        blank=True,
+        null=True,
+    )
+
+    name = models.CharField(
+        max_length=100
+    )
+
+    email = models.EmailField()
+
+    phone = models.CharField(
+        max_length=20
+    )
+
+    subject = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+
+    message = models.TextField()
+
+    status = models.CharField(
+        max_length=50,
+        choices=STATUS_CHOICES,
+        default="New",
+    )
+
+    admin_reply = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    reply_seen = models.BooleanField(
+        default=False,
+    )
+
+    replied_at = models.DateTimeField(
+        blank=True,
+        null=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    def __str__(self):
+
+        return f"Contact - {self.name}"

@@ -1,45 +1,32 @@
-import { Building2, Home, GraduationCap, Send, TrendingUp } from "lucide-react";
+import axios from "axios";
+
+import {
+  Building2,
+  Home,
+  GraduationCap,
+  Send,
+  TrendingUp,
+} from "lucide-react";
+
 import {
   motion,
   useInView,
   useMotionValue,
   useSpring,
 } from "framer-motion";
+
 import { useEffect, useRef, useState } from "react";
 
-const stats = [
-  {
-    icon: Building2,
-    value: 500,
-    suffix: "+",
-    label: "Colleges Listed",
-    desc: "Explore trusted colleges across AP & Telangana.",
-  },
-  {
-    icon: Home,
-    value: 300,
-    suffix: "+",
-    label: "Hostels Available",
-    desc: "Find student-friendly hostels by city and area.",
-  },
-  {
-    icon: GraduationCap,
-    value: 250,
-    suffix: "+",
-    label: "Training Institutes",
-    desc: "Discover software training institutes near you.",
-  },
-  {
-    icon: Send,
-    value: 1000,
-    suffix: "+",
-    label: "Student Enquiries",
-    desc: "Students connected with institutions easily.",
-  },
-];
+const iconMap = {
+  Building2,
+  Home,
+  GraduationCap,
+  Send,
+};
 
 function AnimatedNumber({ value, suffix = "", start }) {
   const motionValue = useMotionValue(0);
+
   const springValue = useSpring(motionValue, {
     stiffness: 80,
     damping: 20,
@@ -70,15 +57,36 @@ function AnimatedNumber({ value, suffix = "", start }) {
 export default function StatsSection() {
   const sectionRef = useRef(null);
 
+  const [stats, setStats] = useState([]);
+
   const isInView = useInView(sectionRef, {
     once: true,
     amount: 0.25,
   });
 
+  useEffect(() => {
+    fetchHighlights();
+  }, []);
+
+  const fetchHighlights = async () => {
+    try {
+      const response = await axios.get(
+        "http://127.0.0.1:8000/api/platform-highlights/"
+      );
+
+      const activeHighlights = response.data.filter(
+        (item) => item.is_active
+      );
+
+      setStats(activeHighlights);
+    } catch (error) {
+      console.error("Error fetching highlights:", error);
+    }
+  };
+
   return (
     <section ref={sectionRef} className="overflow-hidden bg-white py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Heading */}
         <motion.div
           initial={{ opacity: 0, filter: "blur(10px)" }}
           animate={
@@ -107,14 +115,13 @@ export default function StatsSection() {
           </p>
         </motion.div>
 
-        {/* Stats Cards */}
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 [perspective:1200px]">
           {stats.map((item, index) => {
-            const Icon = item.icon;
+            const Icon = iconMap[item.icon];
 
             return (
               <motion.div
-                key={item.label}
+                key={item.id}
                 initial={{
                   opacity: 0,
                   rotateX: -75,
@@ -141,10 +148,8 @@ export default function StatsSection() {
                 }}
                 className="group relative overflow-hidden rounded-3xl border border-gray-100 bg-white p-6 text-center shadow-sm transition-shadow duration-500 [transform-style:preserve-3d] hover:border-blue-100 hover:shadow-[0_25px_55px_rgba(37,99,235,0.16)]"
               >
-                {/* Animated Shine */}
                 <div className="absolute inset-y-0 -left-24 w-20 skew-x-[-18deg] bg-white/70 opacity-0 transition-all duration-700 group-hover:left-[130%] group-hover:opacity-100" />
 
-                {/* Soft Corner Circle */}
                 <div className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-blue-50 transition-all duration-500 group-hover:scale-150 group-hover:bg-blue-100" />
 
                 <div className="relative z-10">
@@ -166,7 +171,7 @@ export default function StatsSection() {
                     }}
                     className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0b1f4d] text-white shadow-md transition-all duration-500 group-hover:bg-blue-600"
                   >
-                    <Icon size={27} />
+                    {Icon && <Icon size={27} />}
                   </motion.div>
 
                   <h3 className="text-4xl font-extrabold text-[#0b1f4d]">
@@ -178,15 +183,14 @@ export default function StatsSection() {
                   </h3>
 
                   <p className="mt-2 text-base font-bold text-[#0b1f4d]">
-                    {item.label}
+                    {item.title}
                   </p>
 
                   <p className="mt-3 text-sm leading-6 text-gray-600">
-                    {item.desc}
+                    {item.description}
                   </p>
                 </div>
 
-                {/* Pulse Dot Decoration */}
                 <motion.span
                   initial={{ scale: 0, opacity: 0 }}
                   animate={
@@ -204,7 +208,6 @@ export default function StatsSection() {
                   className="absolute left-5 top-5 h-2.5 w-2.5 rounded-full bg-blue-500"
                 />
 
-                {/* Bottom Gradient Line */}
                 <div className="absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 bg-gradient-to-r from-[#0b1f4d] to-blue-500 transition-transform duration-500 group-hover:scale-x-100" />
               </motion.div>
             );
